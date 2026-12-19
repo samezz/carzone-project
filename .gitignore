@@ -1,0 +1,16 @@
+# Virtual environments
+env/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django
+db.sqlite3
+*.sqlite3
+
+# OS
+.DS_Store
+Thumbs.db
