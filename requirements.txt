@@ -1,0 +1,6 @@
+Django>=6.0,<7
+Pillow>=11.0
+django-ckeditor>=6.7
+django-multiselectfield>=1.0
+django-stubs>=6.1
+django-stubs-ext>=6.1

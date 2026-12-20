@@ -1,7 +1,10 @@
 {
   "venvPath": ".",
   "venv": "env",
-  "pythonVersion": "3.8",
+  "pythonVersion": "3.13",
+  "reportArgumentType": false,
+  "reportUnannotatedClassAttribute": false,
+  "reportUninitializedInstanceVariable": false,
   "exclude": [
     "env",
     ".venv"

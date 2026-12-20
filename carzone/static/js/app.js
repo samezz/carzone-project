@@ -37,7 +37,113 @@ $(function () {
         gallery:{enabled:true}
     });
 
-    $(".car-magnify-gallery").lightGallery();
+    $('.car-magnify-gallery').each(function () {
+        $(this).magnificPopup({
+            delegate: 'a',
+            type: 'image',
+            gallery: { enabled: true },
+            closeOnContentClick: false,
+            closeBtnInside: true,
+            mainClass: 'mfp-fade',
+        });
+    });
+
+    $(document).on('click', '.car-magnify-gallery a', function (e) {
+        e.stopPropagation();
+    });
+
+    $('.car-thumbnail').each(function () {
+        var $thumb = $(this);
+        if ($thumb.closest('.car-details-page').length) {
+            return;
+        }
+        var $mainImg = $thumb.find('.car-img img').first();
+        if (!$mainImg.length) {
+            return;
+        }
+        var urls = $thumb.find('.car-magnify-gallery a[href]').map(function () {
+            return $(this).attr('href');
+        }).get();
+        if (urls.length < 2) {
+            return;
+        }
+        var originalSrc = $mainImg.attr('src');
+        $thumb.on('mousemove.carGalleryPreview', function (e) {
+            var width = $thumb.innerWidth();
+            if (!width) {
+                return;
+            }
+            var offsetLeft = $thumb.offset().left;
+            var idx = Math.floor(((e.pageX - offsetLeft) / width) * urls.length);
+            if (idx < 0) {
+                idx = 0;
+            }
+            if (idx >= urls.length) {
+                idx = urls.length - 1;
+            }
+            if ($mainImg.attr('src') !== urls[idx]) {
+                $mainImg.attr('src', urls[idx]);
+            }
+        }).on('mouseleave.carGalleryPreview', function () {
+            $mainImg.attr('src', originalSrc);
+        });
+    });
+
+    var $carDetailsSlider = $('#carDetailsSlider');
+    if ($carDetailsSlider.length) {
+        $carDetailsSlider.carousel({ interval: false });
+
+        var syncCarDetailThumbs = function (index) {
+            var $section = $carDetailsSlider.find('.carousel-indicators');
+            $section.find('li').removeClass('active');
+            $section.find('a').removeClass('selected');
+            var $active = $section.find('[data-slide-to="' + index + '"]');
+            $active.addClass('selected');
+            $active.closest('li').addClass('active');
+        };
+
+        var goToCarDetailSlide = function (index) {
+            if (isNaN(index) || index < 0) {
+                return;
+            }
+            $carDetailsSlider.carousel(index);
+            syncCarDetailThumbs(index);
+        };
+
+        $carDetailsSlider.on('slid.bs.carousel', function (e) {
+            syncCarDetailThumbs($(e.relatedTarget).index());
+        });
+
+        $carDetailsSlider.on('click', '[data-slide-to]', function (e) {
+            e.preventDefault();
+            goToCarDetailSlide(parseInt($(this).attr('data-slide-to'), 10));
+        });
+
+        $carDetailsSlider.on('mouseenter', '[data-slide-to]', function () {
+            goToCarDetailSlide(parseInt($(this).attr('data-slide-to'), 10));
+        });
+
+        $(document).on('click', '.car-details-expand-trigger', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var $gallery = $(this).closest('.car-details-gallery');
+            var $links = $gallery.find('.car-magnify-gallery--details a');
+            var index = $carDetailsSlider.find('.carousel-item.active').index();
+            if (index < 0) {
+                index = 0;
+            }
+            var items = $links.map(function () {
+                return { src: $(this).attr('href'), type: 'image' };
+            }).get();
+            $.magnificPopup.open({
+                items: items,
+                gallery: { enabled: true },
+                type: 'image',
+                closeBtnInside: true,
+                mainClass: 'mfp-fade',
+            }, index);
+        });
+    }
 
     $(document).on('click', '.compare-btn', function () {
         if($(this).hasClass('active')){
@@ -224,31 +330,6 @@ $(function () {
     });
 
 
-    // Countdown activation
-    $( function() {
-        // Add background image
-        //$.backstretch('../img/nature.jpg');
-        var endDate = "December  27, 2019 15:03:25";
-        $('.countdown.simple').countdown({ date: endDate });
-        $('.countdown.styled').countdown({
-            date: endDate,
-            render: function(data) {
-                $(this.el).html("<div>" + this.leadingZeros(data.days, 3) + " <span>Days</span></div><div>" + this.leadingZeros(data.hours, 2) + " <span>Hours</span></div><div>" + this.leadingZeros(data.min, 2) + " <span>Minutes</span></div><div>" + this.leadingZeros(data.sec, 2) + " <span>Seconds</span></div>");
-            }
-        });
-        $('.countdown.callback').countdown({
-            date: +(new Date) + 10000,
-            render: function(data) {
-                $(this.el).text(this.leadingZeros(data.sec, 2) + " sec");
-            },
-            onEnd: function() {
-                $(this.el).addClass('ended');
-            }
-        }).on("click", function() {
-            $(this).removeClass('ended').data('countdown').update(+(new Date) + 10000).start();
-        });
-
-    });
 
     $(".range-slider-ui").each(function () {
         var minRangeValue = $(this).attr('data-min');
@@ -316,15 +397,6 @@ $(function () {
         });
     }());
 
-    // Background video playing script
-    $(document).ready(function () {
-        $(".player").mb_YTPlayer(
-            {
-                mobileFallbackImage: 'static/img/banner/banner-1.jpg'
-            }
-        );
-    });
-
     // Multilevel menuus
     $('[data-submenu]').submenupicker();
 
@@ -383,21 +455,74 @@ $(function () {
 
 
     // Slick Sliders
+    function slickVisibleCount(instance) {
+        if (
+            instance.activeBreakpoint !== null
+            && instance.breakpointSettings
+            && instance.breakpointSettings[instance.activeBreakpoint]
+            && instance.breakpointSettings[instance.activeBreakpoint].slidesToShow !== undefined
+        ) {
+            return instance.breakpointSettings[instance.activeBreakpoint].slidesToShow;
+        }
+        return instance.options.slidesToShow;
+    }
+
+    function updateSlickControls(slider) {
+        if (!slider.hasClass('slick-initialized')) {
+            return;
+        }
+        var slick = slider.slick('getSlick');
+        var visible = slickVisibleCount(slick);
+        var needsNav = slick.slideCount > visible;
+        slider.closest('.slick-slider-area').find('.slick-btn').toggle(needsNav);
+        slider.slick('slickSetOption', 'infinite', needsNav, true);
+        slider.slick('slickSetOption', 'draggable', needsNav, true);
+    }
+
     $('.slick-carousel').each(function () {
         var slider = $(this);
-        $(this).slick({
+        var dataSlick = slider.attr('data-slick');
+        var options = {
             infinite: true,
             dots: false,
             arrows: false,
-            centerMode: true,
-            centerPadding: '0'
+            centerMode: false,
+            centerPadding: '0',
+            slidesToShow: 3,
+            slidesToScroll: 1,
+        };
+        if (dataSlick) {
+            try {
+                $.extend(options, JSON.parse(dataSlick));
+            } catch (e) {
+                // ignore invalid JSON; keep defaults
+            }
+        }
+
+        slider.on('breakpoint afterChange', function () {
+            updateSlickControls(slider);
         });
-        
-        $(this).closest('.slick-slider-area').find('.slick-prev').on("click", function () {
+
+        slider.slick(options);
+
+        window.setTimeout(function () {
+            updateSlickControls(slider);
+        }, 0);
+
+        var $area = slider.closest('.slick-slider-area');
+        $area.find('.slick-prev').off('click.slickNav').on('click.slickNav', function (e) {
+            e.preventDefault();
             slider.slick('slickPrev');
         });
-        $(this).closest('.slick-slider-area').find('.slick-next').on("click", function () {
+        $area.find('.slick-next').off('click.slickNav').on('click.slickNav', function (e) {
+            e.preventDefault();
             slider.slick('slickNext');
+        });
+    });
+
+    $(window).on('resize.slickNav', function () {
+        $('.slick-carousel.slick-initialized').each(function () {
+            updateSlickControls($(this));
         });
     });
 
@@ -408,19 +533,6 @@ $(function () {
     });
 
 
-
-    // Dropzone initialization
-    Dropzone.autoDiscover = false;
-    $(function () {
-        $("div#myDropZone").dropzone({
-            url: "/file-upload"
-        });
-    });
-
-    // Filterizr initialization
-    $(function () {
-        //$('.filtr-container').filterizr();
-    });
 
     function toggleChevron(e) {
         $(e.target)
@@ -464,8 +576,11 @@ $(function () {
     });
 });
 
-// mCustomScrollbar initialization
+// mCustomScrollbar (map pages only — not used on current templates)
 (function ($) {
+    if (!$('#map').length && !$('.map-content-sidebar').length) {
+        return;
+    }
     $(window).resize(function () {
         $('#map').css('height', $(this).height() - 110);
         if ($(this).width() > 768) {
@@ -474,7 +589,7 @@ $(function () {
             );
             $('.map-content-sidebar').css('height', $(this).height() - 110);
         } else {
-            $('.map-content-sidebar').mCustomScrollbar("destroy"); //destroy scrollbar
+            $('.map-content-sidebar').mCustomScrollbar("destroy");
             $('.map-content-sidebar').css('height', '100%');
         }
     }).trigger("resize");

@@ -1,9 +1,4 @@
-from typing import TYPE_CHECKING
-
 from django.db import models
-
-if TYPE_CHECKING:
-    from django.db.models.manager import Manager
 
 
 # Create your models here.
@@ -11,8 +6,6 @@ if TYPE_CHECKING:
 
 # teams model: it is a model for the teams section of the website.
 class Team(models.Model):
-    if TYPE_CHECKING:
-        objects: Manager
     first_name = models.CharField(max_length=255)
     last_name = models.CharField(max_length=255)
     designation = models.CharField(max_length=255) # like: CEO, CTO, etc.

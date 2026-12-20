@@ -1,5 +1,7 @@
 from django.shortcuts import render
 
+from cars.models import Car
+
 from .models import Team
 
 
@@ -8,7 +10,16 @@ def teams_context():
 
 
 def home(request):
-    return render(request, 'pages/home.html', teams_context())
+    featured_cars = Car.objects.filter(is_featured=True).order_by('-created_date')
+    if not featured_cars.exists():
+        featured_cars = Car.objects.all().order_by('-created_date')[:6]
+    latest_cars = Car.objects.all().order_by('-created_date')[:6]
+    context = {
+        **teams_context(),
+        'featured_cars': featured_cars,
+        'latest_cars': latest_cars,
+    }
+    return render(request, 'pages/home.html', context)
 
 
 def about(request):
@@ -21,7 +32,3 @@ def services(request):
 
 def contact(request):
     return render(request, 'pages/contact.html')
-
-
-def cars(request):
-    return render(request, 'pages/cars.html')

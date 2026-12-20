@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block content %}
+
+<style>
+    /* Overrides theme rules that use position:absolute on thumbnail lists (breaks BS4 layout). */
+    .car-details-page .car-details-gallery {
+        margin-bottom: 30px;
+        clear: both;
+    }
+    .car-details-gallery .car-details-main {
+        position: relative;
+        overflow: hidden;
+        background: #222;
+    }
+    .car-details-gallery .car-details-main .carbox-overlap-wrapper {
+        visibility: hidden;
+        background: rgba(0, 0, 0, 0.35);
+    }
+    .car-details-gallery .car-details-main:hover .carbox-overlap-wrapper {
+        visibility: visible;
+    }
+    /* Theme: thumb strip sits on top of the main photo (absolute at bottom). */
+    .car-details-page .car-details-main.car-details-sliders {
+        position: relative;
+    }
+    .car-details-page .car-details-sliders .carousel-indicators.car-properties {
+        margin: 0;
+    }
+    .car-details-page .carousel-indicators-section {
+        background: transparent;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        pointer-events: none;
+    }
+    .car-details-page .carousel-indicators-section a {
+        pointer-events: auto;
+    }
+    .car-details-gallery .carbox-overlap-wrapper {
+        z-index: 15;
+    }
+    .car-details-page .car-details-main .carousel-inner {
+        min-height: 320px;
+        max-height: 460px;
+    }
+    .car-details-page .car-details-main .carousel-item,
+    .car-details-page .car-details-main .carousel-item img {
+        min-height: 320px;
+        max-height: 460px;
+        object-fit: cover;
+        width: 100%;
+    }
+    .car-details-page .tabbing-box {
+        clear: both;
+        position: relative;
+        z-index: 2;
+        margin-top: 10px;
+    }
+    .car-details-page .car-details-sidebar {
+        margin-top: 0;
+    }
+    @media (min-width: 992px) {
+        .car-details-page .car-details-sidebar {
+            position: sticky;
+            top: 90px;
+            align-self: flex-start;
+        }
+    }
+    .car-details-page .car-magnify-gallery--details {
+        display: none;
+    }
+</style>
+
+<div class="sub-banner overview-bgi">
+    <div class="container breadcrumb-area">
+        <div class="breadcrumb-areas">
+            <h1>{{ car.title }}</h1>
+            <ul class="breadcrumbs">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'cars' %}">Cars</a></li>
+                <li class="active">{{ car.title }}</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="car-details-page content-area-6">
+    <div class="container">
+        <div class="row align-items-start">
+            <div class="col-lg-8 col-md-12">
+                <div class="car-details-section">
+                    <div class="heading-car clearfix">
+                        <div class="pull-left">
+                            <h3>{{ car.title }}</h3>
+                            <h6>
+                                <i class="flaticon-pin"></i>{{ car.city }}, {{ car.get_state_display }}
+                            </h6>
+                        </div>
+                        <div class="pull-right">
+                            <h3><span>${{ car.price|floatformat:0|intcomma }}</span></h3>
+                        </div>
+                    </div>
+
+                    {% if car.gallery_photos %}
+                    <div class="car-details-gallery mb-40">
+                        <div id="carDetailsSlider" class="carousel car-details-sliders slide car-details-main car-thumbnail" data-ride="false">
+                            <div class="carousel-inner">
+                                {% for image in car.gallery_photos %}
+                                <div class="carousel-item {% if forloop.first %}active{% endif %}" data-slide-number="{{ forloop.counter0 }}">
+                                    <img src="{{ image.url }}" class="d-block w-100 img-fluid" alt="{{ car.title }}">
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if car.gallery_photos|length > 1 %}
+                            <div class="carousel-indicators-section clearfix">
+                                <ul class="carousel-indicators car-properties list-inline nav nav-justified">
+                                    {% for image in car.gallery_photos %}
+                                    <li class="list-inline-item {% if forloop.first %}active{% endif %}">
+                                        <a id="carousel-selector-{{ forloop.counter0 }}"
+                                           {% if forloop.first %}class="selected"{% endif %}
+                                           data-slide-to="{{ forloop.counter0 }}"
+                                           data-target="#carDetailsSlider">
+                                            <img src="{{ image.url }}" class="img-fluid" alt="">
+                                        </a>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                            <div class="carbox-overlap-wrapper">
+                                <div class="overlap-box">
+                                    <div class="overlap-btns-area">
+                                        <a href="#" class="overlap-btn car-details-expand-trigger" title="View full gallery">
+                                            <i class="fa fa-expand"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="car-magnify-gallery car-magnify-gallery--details">
+                            {% for image in car.gallery_photos %}
+                            <a href="{{ image.url }}" title="{{ car.title }}"></a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="tabbing tabbing-box mb-40">
+                        <ul class="nav nav-tabs" id="carTab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active show" id="one-tab" data-toggle="tab" href="#one" role="tab" aria-controls="one" aria-selected="true">Vehicle overview</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="two-tab" data-toggle="tab" href="#two" role="tab" aria-controls="two" aria-selected="false">Features</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="carTabContent">
+                            <div class="tab-pane fade active show" id="one" role="tabpanel" aria-labelledby="one-tab">
+                                <div class="car-description mb-50">
+                                    <h3 class="heading-2">Description</h3>
+                                    {% if car.description %}
+                                    <div>{{ car.description|safe }}</div>
+                                    {% else %}
+                                    <p>No description provided.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="two" role="tabpanel" aria-labelledby="two-tab">
+                                <div class="features-info mb-50">
+                                    <h3 class="heading-2">Features</h3>
+                                    {% if car.features %}
+                                    <div class="row">
+                                        {% for column in feature_columns %}
+                                        <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
+                                            <ul>
+                                                {% for feature in column %}
+                                                <li>{{ feature }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <p>No features listed.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12 car-details-sidebar">
+                <div class="sidebar-right">
+                    <div class="widget advanced-search">
+                        <button class="btn btn-outline-danger bomd btn-block btn-lg" data-toggle="modal" data-target="#inquiryModal">Send message</button>
+                        <br>
+                        <h3 class="sidebar-title">Vehicle details</h3>
+                        <ul>
+                            <li><span>Body Style:</span>{{ car.body_style }}</li>
+                            <li><span>Engine:</span>{{ car.engine }}</li>
+                            <li><span>Transmission:</span>{{ car.transmission }}</li>
+                            <li><span>Exterior:</span>{{ car.color }}</li>
+                            <li><span>Interior:</span>{{ car.interior }}</li>
+                            <li><span>Miles:</span>{{ car.miles|intcomma }}</li>
+                            <li><span>Doors:</span>{{ car.doors }}</li>
+                            <li><span>Passengers:</span>{{ car.passengers }}</li>
+                            <li><span>Vin #:</span>{{ car.vin_number }}</li>
+                            <li><span>Fuel Mileage:</span>{{ car.mileage }} mpg</li>
+                            <li><span>Fuel Type:</span>{{ car.fuel_type }}</li>
+                            <li><span>Condition:</span>{{ car.condition }}</li>
+                            <li><span>Owners:</span>{{ car.number_of_owners }}</li>
+                            <li><span>Year:</span>{{ car.year }}</li>
+                            <li><span>Model:</span>{{ car.model }}</li>
+                        </ul>
+                    </div>
+
+                    <div class="modal fade" id="inquiryModal" role="dialog">
+                      <div class="modal-dialog">
+                        <div class="modal-content">
+                          <div class="contact-dealer modal-header">
+                            <img src="{% static 'img/logos/logo-black-white.png' %}" alt="Carzone">
+                            <button type="button" class="close" data-dismiss="modal">
+                              <span>&times;</span>
+                            </button>
+                          </div>
+                          <div class="modal-body">
+                            <form action="#">
+                                <div class="form-group">
+                                  <label for="name" class="col-form-label">Hello, My Name is</label>
+                                  <div class="row">
+                                    <div class="col">
+                                      <input type="text" name="first_name" class="form-control" placeholder="First Name" required>
+                                    </div>
+                                    <div class="col">
+                                      <input type="text" name="last_name" class="form-control" placeholder="Last Name" required>
+                                    </div>
+                                  </div>
+                                </div>
+                                  <div class="form-group">
+                                      <select class="form-control" id="sel1" name="customer_need">
+                                        <option value="I'm interested in this">I'm interested in this</option>
+                                        <option value="I'd like to know your best price for this">I'd like to know your best price for this</option>
+                                        <option value="I'd like to test drive this">I'd like to test drive this</option>
+                                        <option value="I'd like a history report for this">I'd like a history report for this</option>
+                                      </select>
+                                    </div>
+
+                                <div class="form-group">
+                                  <input type="text" name="car_title" class="form-control" value="{{ car.title }}" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                  <label for="name" class="col-form-label">I live in</label>
+                                  <div class="row">
+                                    <div class="col">
+                                      <input type="text" name="city" class="form-control" placeholder="City" required>
+                                    </div>
+                                    <div class="col">
+                                      <input type="text" name="state" class="form-control" placeholder="State" required>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div class="form-group">
+                                  <div class="row">
+                                    <div class="col">
+                                        <label for="name" class="col-form-label">You can reach me by email at</label>
+                                      <input type="email" name="email" class="form-control" placeholder="Email Address" required>
+                                    </div>
+                                    <div class="col">
+                                        <label for="phone" class="col-form-label">or by phone at</label>
+                                      <input type="text" name="phone" placeholder="Phone Number (optional)" class="form-control">
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div class="form-group">
+                                  <label for="message" class="col-form-label">Add comments</label>
+                                  <textarea name="message" class="form-control" placeholder="Enter your message here (optional)"></textarea>
+                                </div>
+                                <hr>
+                                <input type="submit" value="Send" class="btn btn-block btn-danger">
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="widget question">
+                        <h5 class="sidebar-title">Get a Question?</h5>
+                        <ul class="contact-info">
+                            <li>
+                                <i class="flaticon-pin"></i>20/F Green Road, Dhanmondi
+                            </li>
+                            <li>
+                                <i class="flaticon-mail"></i><a href="mailto:info@themevessel.com">info@themevessel.com</a>
+                            </li>
+                            <li>
+                                <i class="flaticon-phone"></i><a href="tel:+0477-85x6-552">+0477 85x6 552</a>
+                            </li>
+                        </ul>
+                        <div class="social-list clearfix">
+                            <ul>
+                                <li><a href="https://www.facebook.com/" class="facebook-bg"><i class="fa fa-facebook"></i></a></li>
+                                <li><a href="https://www.twitter.com/" class="twitter-bg"><i class="fa fa-twitter"></i></a></li>
+                                <li><a href="https://www.google.com/" class="google-bg"><i class="fa fa-google-plus"></i></a></li>
+                                <li><a href="https://www.rss.com/" class="rss-bg"><i class="fa fa-rss"></i></a></li>
+                                <li><a href="https://www.linkedin.com/" class="linkedin-bg"><i class="fa fa-linkedin"></i></a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

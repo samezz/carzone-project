@@ -1,0 +1,48 @@
+{% load humanize %}
+<div class="car-box-3 car-box-equal-height">
+    <div class="car-thumbnail">
+        <a href="{% url 'car_details' car.id %}" class="car-img">
+            {% if car.is_featured %}
+            <div class="tag-2 bg-active">Featured</div>
+            {% else %}
+            <div class="tag">For Sale</div>
+            {% endif %}
+            <div class="price-box">
+                <span>${{ car.price|floatformat:0|intcomma }}</span>
+            </div>
+            <img class="d-block w-100" src="{{ car.photo.url }}" alt="{{ car.title }}">
+        </a>
+        <div class="carbox-overlap-wrapper">
+            <div class="overlap-box">
+                <div class="overlap-btns-area">
+                    <div class="car-magnify-gallery">
+                        {% for image in car.gallery_photos %}
+                        <a href="{{ image.url }}" title="{{ car.title }}" {% if forloop.first %}class="overlap-btn"{% else %}class="hidden"{% endif %}>
+                            {% if forloop.first %}<i class="fa fa-expand"></i>{% endif %}
+                            <img class="hidden" src="{{ image.url }}" alt="{{ car.title }}">
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="detail">
+        <h1 class="title">
+            <a href="{% url 'car_details' car.id %}">{{ car.title }}</a>
+        </h1>
+        <div class="location">
+            <a href="{% url 'car_details' car.id %}">
+                <i class="flaticon-pin"></i>{{ car.city }}, {{ car.get_state_display }}
+            </a>
+        </div>
+        <ul class="facilities-list clearfix">
+            <li>{{ car.fuel_type }}</li>
+            <li>{{ car.miles|intcomma }} mi</li>
+            <li>{{ car.transmission }}</li>
+            <li>{{ car.body_style }}</li>
+            <li>{{ car.color }}</li>
+            <li>{{ car.year }}</li>
+        </ul>
+    </div>
+</div>

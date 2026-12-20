@@ -1,0 +1,108 @@
+/* Bootstrap 3 utility used by theme gallery markup */
+.hidden {
+    display: none !important;
+}
+
+/* Navbar full-page search: theme sets all inputs to #c6c4c4 !important (unreadable on white). */
+#full-page-search input[type="search"] {
+    color: #212529 !important;
+    -webkit-text-fill-color: #212529;
+    text-align: left !important;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+#full-page-search input[type="search"]::placeholder {
+    color: #6c757d !important;
+    opacity: 1;
+}
+#full-page-search input[type="search"]::-webkit-input-placeholder {
+    color: #6c757d !important;
+}
+
+/* Equal-height car cards (home + inventory grid) */
+.car-listing-row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.car-listing-col {
+    display: flex;
+    margin-bottom: 30px;
+}
+
+.car-box-equal-height {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    margin-bottom: 0;
+}
+
+.car-box-equal-height .car-thumbnail img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+.car-box-equal-height .detail {
+    flex: 1 1 auto;
+}
+
+.car-box-equal-height .detail .title {
+    min-height: 3.25rem;
+    line-height: 1.35;
+    margin-bottom: 8px;
+}
+
+.car-box-equal-height .detail .title a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.car-box-equal-height .detail .location {
+    min-height: 1.5rem;
+}
+
+.car-box.car-box-equal-height .footer {
+    margin-top: auto;
+    flex-shrink: 0;
+}
+
+.car-box.car-box-equal-height .facilities-list li {
+    font-size: 11px;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.car-box-3.car-box-equal-height .facilities-list li {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Featured slider: 3-across fallback if Slick has not initialized yet */
+.featured-car .slick-slider-area .slick-carousel:not(.slick-initialized) {
+    display: flex;
+    flex-wrap: wrap;
+}
+.featured-car .slick-slider-area .slick-carousel:not(.slick-initialized) > .slick-slide-item {
+    flex: 0 0 100%;
+    max-width: 100%;
+}
+@media (min-width: 768px) {
+    .featured-car .slick-slider-area .slick-carousel:not(.slick-initialized) > .slick-slide-item {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+@media (min-width: 992px) {
+    .featured-car .slick-slider-area .slick-carousel:not(.slick-initialized) > .slick-slide-item {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+}

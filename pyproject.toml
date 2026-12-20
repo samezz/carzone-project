@@ -1,0 +1,8 @@
+[tool.basedpyright]
+venvPath = "."
+venv = "env"
+pythonVersion = "3.13"
+exclude = ["env", ".venv"]
+reportArgumentType = false
+reportUnannotatedClassAttribute = false
+reportUninitializedInstanceVariable = false

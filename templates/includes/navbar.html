@@ -1,0 +1,42 @@
+{% load static %}
+<!-- Main header start -->
+<header class="main-header sticky-header header-with-top">
+    <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <a class="navbar-brand company-logo" href="{% url 'home' %}">
+                <img src="{% static 'img/logos/black-logo.png' %}" alt="logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="fa fa-bars"></span>
+            </button>
+            <div class="navbar-collapse collapse w-100" id="navbar">
+                <ul class="navbar-nav ml-auto">
+
+                    {% comment %} 
+                     - for loop to iterate over the nav_items list in the context processor that is defined in the context_processors.py file  
+                     - nav_items is a list of dictionaries that contains the label, url, active, and is_dropdown keys, see the file pages/context_processors.py for more details. 
+                     - if you change the name nav_items to something else, you need to change the name in the context processor file as well. If you removed the processor(pages/context_processors.py) from settings.py, nav_items would be missing and the loop would fail.
+                     - nav_items comes from pages.context_processors.navbar (see TEMPLATES context_processors in settings).
+                     - Rename or remove that processor → update this loop or it breaks.
+                    {% endcomment %}  
+                     
+                    
+                    {% for item in nav_items %}
+                    <li class="nav-item{% if item.is_dropdown %} dropdown{% endif %}">
+                        <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}">
+                            {{ item.label }}
+                        </a>
+                    </li>
+                    {% endfor %}
+
+                    <li class="nav-item dropdown m-hide">
+                        <a href="#full-page-search" class="nav-link h-icon">
+                            <i class="fa fa-search"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+</header>
+<!-- Main header end -->
