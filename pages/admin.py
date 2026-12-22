@@ -1,10 +1,34 @@
-from django.contrib import admin # for the admin panel.
-from django.utils.html import format_html # for formatting the html code in the admin panel.
+from django.contrib import admin
+from django.utils.html import format_html
 
-from .models import Team # for the Team model.
+from .models import ContactMessage, Service, SiteSettings, Team
 
-# This class is used to customize the admin panel for the Team model.
-# It will show the team details in the admin panel.
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    list_display = ('company_name', 'email', 'phone')
+
+    def has_add_permission(self, request):
+        return not SiteSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Service)
+class ServiceAdmin(admin.ModelAdmin):
+    list_display = ('sort_order', 'title', 'icon_class')
+    list_display_links = ('title',)
+    list_editable = ('sort_order',)
+
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ('created_date', 'name', 'email', 'subject')
+    readonly_fields = ('created_date',)
+    search_fields = ('name', 'email', 'subject', 'message')
+
+
 class TeamAdmin(admin.ModelAdmin):
     list_display = (
         'id',
@@ -14,14 +38,11 @@ class TeamAdmin(admin.ModelAdmin):
         'designation',
         'created_date',
     )
-
-    list_display_links = ('thumbnail', 'first_name',)
+    list_display_links = ('thumbnail', 'first_name')
     ordering = ('id',)
-    search_fields = ('first_name', 'last_name', 'designation',)
-    list_filter = ('first_name', 'last_name', 'designation',)
+    search_fields = ('first_name', 'last_name', 'designation')
+    list_filter = ('designation',)
 
-
-    # This code will show the team photo/thumbnail in the admin panel.
     @admin.display(description='Photo')
     def thumbnail(self, obj):
         return format_html(
@@ -29,6 +50,5 @@ class TeamAdmin(admin.ModelAdmin):
             obj.photo.url,
         )
 
-# This code will register the Team model in the admin panel.
-# It will use the TeamAdmin class to customize the admin panel.
+
 admin.site.register(Team, TeamAdmin)

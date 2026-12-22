@@ -1,0 +1,81 @@
+{% load static %}
+<div class="widget advanced-search2">
+    <h3 class="sidebar-title">Search your desire car</h3>
+    <form method="get" action="{% url 'search' %}">
+        <div class="form-group">
+            <select class="form-control search-fields native-search-select" name="select-model">
+                <option value="" selected>Any model</option>
+                {% for value in model_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <select class="form-control search-fields native-search-select" name="select-body-style">
+                <option value="" selected>Any body style</option>
+                {% for value in body_style_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <select class="form-control search-fields native-search-select" name="select-city">
+                <option value="" selected>Any city</option>
+                {% for value in city_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <select class="form-control search-fields native-search-select" name="select-year">
+                <option value="" selected>Any year</option>
+                {% for value in year_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <select class="form-control search-fields native-search-select" name="select-fuel">
+                <option value="" selected>Any fuel type</option>
+                {% for value in fuel_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <select class="form-control search-fields native-search-select" name="transmission">
+                <option value="" selected>Any transmission</option>
+                {% for value in transmission_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="range-slider clearfix">
+            <label>Price</label>
+            <div data-min="0" data-max="{{ price_slider_max }}" data-min-name="min_price" data-max-name="max_price" data-unit="USD" class="range-slider-ui ui-slider" aria-disabled="false"></div>
+            <div class="clearfix"></div>
+        </div>
+        <div class="form-group mb-0">
+            <button type="submit" class="search-button btn">Search</button>
+        </div>
+    </form>
+</div>
+<div class="widget question widget-3">
+    <h5 class="sidebar-title">Follow us</h5>
+    <div class="social-list clearfix">
+        <ul>
+            {% if site.facebook_url %}
+            <li><a href="{{ site.facebook_url }}" target="_blank" rel="noopener noreferrer" class="facebook-bg"><i class="fa fa-facebook"></i></a></li>
+            {% endif %}
+            {% if site.twitter_url %}
+            <li><a href="{{ site.twitter_url }}" target="_blank" rel="noopener noreferrer" class="twitter-bg"><i class="fa fa-twitter"></i></a></li>
+            {% endif %}
+            {% if site.google_url %}
+            <li><a href="{{ site.google_url }}" target="_blank" rel="noopener noreferrer" class="google-bg"><i class="fa fa-google-plus"></i></a></li>
+            {% endif %}
+            {% if site.linkedin_url %}
+            <li><a href="{{ site.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="linkedin-bg"><i class="fa fa-linkedin"></i></a></li>
+            {% endif %}
+        </ul>
+    </div>
+</div>

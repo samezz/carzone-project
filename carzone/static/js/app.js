@@ -37,6 +37,7 @@ $(function () {
         gallery:{enabled:true}
     });
 
+    // Magnify activation for car gallery
     $('.car-magnify-gallery').each(function () {
         $(this).magnificPopup({
             delegate: 'a',
@@ -48,10 +49,12 @@ $(function () {
         });
     });
 
+    // Prevent click on car gallery from closing the popup
     $(document).on('click', '.car-magnify-gallery a', function (e) {
         e.stopPropagation();
     });
 
+    // Car thumbnail activation
     $('.car-thumbnail').each(function () {
         var $thumb = $(this);
         if ($thumb.closest('.car-details-page').length) {
@@ -89,6 +92,7 @@ $(function () {
         });
     });
 
+    // Car details slider activation
     var $carDetailsSlider = $('#carDetailsSlider');
     if ($carDetailsSlider.length) {
         $carDetailsSlider.carousel({ interval: false });
@@ -102,6 +106,7 @@ $(function () {
             $active.closest('li').addClass('active');
         };
 
+        // Go to car detail slide
         var goToCarDetailSlide = function (index) {
             if (isNaN(index) || index < 0) {
                 return;
@@ -110,19 +115,23 @@ $(function () {
             syncCarDetailThumbs(index);
         };
 
+        // Sync car detail thumbs
         $carDetailsSlider.on('slid.bs.carousel', function (e) {
             syncCarDetailThumbs($(e.relatedTarget).index());
         });
 
+        // Go to car detail slide on click
         $carDetailsSlider.on('click', '[data-slide-to]', function (e) {
             e.preventDefault();
             goToCarDetailSlide(parseInt($(this).attr('data-slide-to'), 10));
         });
 
+        // Go to car detail slide on mouse enter
         $carDetailsSlider.on('mouseenter', '[data-slide-to]', function () {
             goToCarDetailSlide(parseInt($(this).attr('data-slide-to'), 10));
         });
 
+        // Open car details gallery on click
         $(document).on('click', '.car-details-expand-trigger', function (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -132,6 +141,8 @@ $(function () {
             if (index < 0) {
                 index = 0;
             }
+
+            // Create array of image items for gallery
             var items = $links.map(function () {
                 return { src: $(this).attr('href'), type: 'image' };
             }).get();
@@ -145,6 +156,7 @@ $(function () {
         });
     }
 
+    // Compare button activation
     $(document).on('click', '.compare-btn', function () {
         if($(this).hasClass('active')){
             $(this).removeClass('active');
@@ -166,6 +178,7 @@ $(function () {
         }
     });
 
+    // Wishlist button activation
     $(document).on('click', '.wishlist-btn', function () {
         if($(this).hasClass('active')){
             $(this).removeClass('active');
@@ -196,6 +209,7 @@ $(function () {
         adjustHeader();
         doSticky();
         placedDashboard();
+        updateSiteHeaderOffset();
     });
 
     // Header shrink while page resize
@@ -203,8 +217,10 @@ $(function () {
         adjustHeader();
         doSticky();
         placedDashboard();
+        updateSiteHeaderOffset();
     });
 
+    // Adjust header while page scroll
     function adjustHeader()
     {
         var windowWidth = $(window).width();
@@ -225,11 +241,13 @@ $(function () {
                     $('.company-logo img').attr('src', '/static/img/logos/black-logo.png' );
                 }
             }
+            updateSiteHeaderOffset();
         } else {
             $('.company-logo img').attr('src', '/static/img/logos/black-logo.png' );
         }
     }
 
+    // Make header sticky while page scroll
     function doSticky()
     {
         if ($(document).scrollTop() > 40) {
@@ -242,11 +260,30 @@ $(function () {
         }
     }
 
+    // Place dashboard
     function placedDashboard() {
         var headerHeight = parseInt($('.main-header').height(), 10);
         $('.dashboard').css('top', headerHeight);
     }
 
+    // Django flash sits after fixed headers in DOM — push down by measured header height
+    function updateSiteHeaderOffset() {
+        var offset = 0;
+        var $topHeader = $('.top-header');
+        if ($topHeader.length && $topHeader.is(':visible')) {
+            offset += $topHeader.outerHeight() || 0;
+        }
+        var $mainHeader = $('.main-header');
+        if ($mainHeader.length) {
+            offset += $mainHeader.outerHeight() || 0;
+        }
+        document.documentElement.style.setProperty(
+            '--site-header-offset',
+            Math.ceil(offset) + 'px'
+        );
+    }
+
+    updateSiteHeaderOffset();
 
     // Banner slider
     (function ($) {
@@ -302,7 +339,7 @@ $(function () {
         zIndex: 2147483647
     });
 
-    // Counter
+    // Counter activation: check if counter element is visible
     function isCounterElementVisible($elementToBeChecked) {
         var TopView = $(window).scrollTop();
         var BotView = TopView + $(window).height();
@@ -311,6 +348,7 @@ $(function () {
         return ((BotElement <= BotView) && (TopElement >= TopView));
     }
 
+    // Counter activation: check if counter element is visible on scroll
     $(window).on('scroll', function () {
         $(".counter").each(function () {
             var isOnView = isCounterElementVisible($(this));
@@ -330,20 +368,22 @@ $(function () {
     });
 
 
-
+    // Range slider activation
     $(".range-slider-ui").each(function () {
         var minRangeValue = $(this).attr('data-min');
         var maxRangeValue = $(this).attr('data-max');
         var minName = $(this).attr('data-min-name');
         var maxName = $(this).attr('data-max-name');
         var unit = $(this).attr('data-unit');
-
+        // Append range slider UI
         $(this).append("" +
             "<span class='min-value'></span> " +
             "<span class='max-value'></span>" +
             "<input class='current-min' type='hidden' name='"+minName+"'>" +
             "<input class='current-max' type='hidden' name='"+maxName+"'>"
         );
+
+        // Initialize range slider
         $(this).slider({
             range: true,
             min: minRangeValue,
@@ -360,16 +400,22 @@ $(function () {
             }
         });
 
+        // Set current min and max values
         var currentMin = parseInt($(this).slider("values", 0), 10);
+        // Set current max value
         var currentMax = parseInt($(this).slider("values", 1), 10);
+        // Set current min and max values
         $(this).children(".min-value").text( currentMin + " " + unit);
+        // Set current max value
         $(this).children(".max-value").text(currentMax + " " + unit);
+        // Set current min value
         $(this).children(".current-min").val(currentMin);
+        // Set current max value
         $(this).children(".current-max").val(currentMax);
     });
 
-    // Select picket
-    $('.selectpicker').selectpicker();
+    // Bootstrap-select only on inventory sidebar (native selects on home/search — more stable)
+    $('.advanced-search2 .selectpicker').selectpicker();
 
     // Search option's icon toggle
     $('.search-options-btn').on('click', function () {
@@ -382,7 +428,9 @@ $(function () {
         $('#ourPartners').carousel({interval: 3600});
     }());
 
+    // Carousel with partner initialization
     (function () {
+        // Clone partner items
         $('.our-partners .item').each(function () {
             var itemToClone = $(this);
             for (var i = 1; i < 4; i++) {
@@ -411,6 +459,7 @@ $(function () {
         }
     });
 
+    // Set video height
     var videoWidth = $('.sidebar-widget').width();
     var videoHeight = videoWidth * .61;
     $('.sidebar-widget iframe').css('height', videoHeight);
@@ -426,10 +475,11 @@ $(function () {
         if (!$(this).next().hasClass('show')) {
             $(this).parents('.dropdown-menu').first().find('.show').removeClass("show");
         }
+        // Get submenu
         var $subMenu = $(this).next(".dropdown-menu");
         $subMenu.toggleClass('show');
 
-
+        // Hide submenu on dropdown hidden
         $(this).parents('li.nav-item.dropdown.show').on('hidden.bs.dropdown', function(e) {
             $('.dropdown-submenu .show').removeClass("show");
         });
@@ -446,6 +496,7 @@ $(function () {
             $('#full-page-search > form > input[type="search"]').focus();
         });
 
+        // Close full page search on click or keyup
         $('#full-page-search, #full-page-search button.close').on('click keyup', function(event) {
             if (event.target == this || event.target.className == 'close' || event.keyCode == 27) {
                 $(this).removeClass('open');
@@ -466,7 +517,7 @@ $(function () {
         }
         return instance.options.slidesToShow;
     }
-
+    // Update slick controls: show/hide previous and next buttons
     function updateSlickControls(slider) {
         if (!slider.hasClass('slick-initialized')) {
             return;
@@ -479,6 +530,7 @@ $(function () {
         slider.slick('slickSetOption', 'draggable', needsNav, true);
     }
 
+    // Initialize slick carousel
     $('.slick-carousel').each(function () {
         var slider = $(this);
         var dataSlick = slider.attr('data-slick');
@@ -491,6 +543,7 @@ $(function () {
             slidesToShow: 3,
             slidesToScroll: 1,
         };
+        // Set options for slick carousel
         if (dataSlick) {
             try {
                 $.extend(options, JSON.parse(dataSlick));
@@ -498,28 +551,30 @@ $(function () {
                 // ignore invalid JSON; keep defaults
             }
         }
-
+        // Update slick controls on breakpoint and after change
         slider.on('breakpoint afterChange', function () {
             updateSlickControls(slider);
         });
 
         slider.slick(options);
-
+        // Update slick controls on window resize
         window.setTimeout(function () {
             updateSlickControls(slider);
         }, 0);
-
+        // Add event listeners for previous and next buttons
         var $area = slider.closest('.slick-slider-area');
         $area.find('.slick-prev').off('click.slickNav').on('click.slickNav', function (e) {
             e.preventDefault();
             slider.slick('slickPrev');
         });
+        // Add event listeners for next button
         $area.find('.slick-next').off('click.slickNav').on('click.slickNav', function (e) {
             e.preventDefault();
             slider.slick('slickNext');
         });
     });
 
+    // Update slick controls on window resize
     $(window).on('resize.slickNav', function () {
         $('.slick-carousel.slick-initialized').each(function () {
             updateSlickControls($(this));
@@ -527,6 +582,7 @@ $(function () {
     });
 
 
+    // Toggle dropdown on click
     $(".dropdown.btns .dropdown-toggle").on('click', function() {
         $(this).dropdown("toggle");
         return false;
@@ -534,13 +590,14 @@ $(function () {
 
 
 
+    // Toggle chevron on collapse. means toggle the minus and plus icon
     function toggleChevron(e) {
         $(e.target)
             .prev('.panel-heading')
             .find(".fa")
             .toggleClass('fa-minus fa-plus');
     }
-
+    // Add event listeners for shown and hidden collapse
     $('.panel-group').on('shown.bs.collapse', toggleChevron);
     $('.panel-group').on('hidden.bs.collapse', toggleChevron);
 
@@ -594,3 +651,32 @@ $(function () {
         }
     }).trigger("resize");
 })(jQuery);
+
+// Show / hide password (eye icon on account forms)
+$(document).on('click', '.password-toggle-btn', function () {
+    var $btn = $(this);
+    var $input = $btn.closest('.password-toggle-box').find('input');
+    var $icon = $btn.find('i');
+    var isHidden = $input.attr('type') === 'password';
+    $input.attr('type', isHidden ? 'text' : 'password');
+    $icon.toggleClass('fa-eye', !isHidden).toggleClass('fa-eye-slash', isHidden);
+    $btn.attr('aria-pressed', isHidden ? 'true' : 'false');
+    $btn.attr('aria-label', isHidden ? 'Hide password' : 'Show password');
+});
+
+// Django flash + form alerts (.auto-dismiss-alert) — hide after 5 seconds
+$(function () {
+    var $alerts = $('.auto-dismiss-alert');
+    if (!$alerts.length) {
+        return;
+    }
+    window.setTimeout(function () {
+        $alerts.fadeOut(400, function () {
+            $(this).remove();
+            var $wrap = $('.site-flash-messages');
+            if ($wrap.length && !$wrap.find('.alert').length) {
+                $wrap.remove();
+            }
+        });
+    }, 5000);
+});

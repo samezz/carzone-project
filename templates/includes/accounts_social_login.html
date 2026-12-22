@@ -1,0 +1,21 @@
+{% load socialaccount %}
+<!--
+  Social login via django-allauth under /socialaccounts/
+  Facebook: Meta app + python manage.py setup_facebook (optional)
+  Google: Social application in admin + Google Cloud OAuth redirect URI
+-->
+<div class="extra-login">
+    <span>{{ social_divider|default:"or login with" }}</span>
+</div>
+<ul class="social-list clearfix">
+    <li>
+        <a href="{% provider_login_url 'facebook' process='login' %}" class="facebook-bg" target="_blank" rel="noopener noreferrer">
+            <i class="fa fa-facebook facebook-i"></i><span>Facebook</span>
+        </a>
+    </li>
+    <li>
+        <a href="{% provider_login_url 'google' process='login' %}" class="google-bg" target="_blank" rel="noopener noreferrer">
+            <i class="fa fa-google google-i"></i><span>Google</span>
+        </a>
+    </li>
+</ul>

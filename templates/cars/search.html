@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Car Zone{% if query %} | Search: {{ query }}{% else %} | Search Results{% endif %}{% endblock %}
+{% block content %}
+
+<div class="sub-banner overview-bgi">
+    <div class="container breadcrumb-area">
+        <div class="breadcrumb-areas">
+            <h1>Search Results</h1>
+            <ul class="breadcrumbs">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li class="active">Search</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="search-box-3 sb-7 bg-active">
+    <div class="container">
+        <div class="search-area-inner">
+            <div class="search-contents">
+                <form method="get" action="{% url 'search' %}">
+                    {% if query %}
+                    <input type="hidden" name="q" value="{{ query }}">
+                    {% endif %}
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-6">
+                            <div class="form-group">
+                                <select class="form-control search-fields native-search-select" name="select-model">
+                                    <option value="" {% if not selected_model %}selected{% endif %}>Any model</option>
+                                    {% for value in model_choices %}
+                                    <option value="{{ value }}" {% if selected_model == value %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-6">
+                            <div class="form-group">
+                                <select class="form-control search-fields native-search-select" name="select-body-style">
+                                    <option value="" {% if not selected_body_style %}selected{% endif %}>Any body style</option>
+                                    {% for value in body_style_choices %}
+                                    <option value="{{ value }}" {% if selected_body_style == value %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-6">
+                            <div class="form-group">
+                                <select class="form-control search-fields native-search-select" name="select-city">
+                                    <option value="" {% if not selected_city %}selected{% endif %}>Any city</option>
+                                    {% for value in city_choices %}
+                                    <option value="{{ value }}" {% if selected_city == value %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-6">
+                            <div class="form-group">
+                                <select class="form-control search-fields native-search-select" name="select-year">
+                                    <option value="" {% if not selected_year %}selected{% endif %}>Any year</option>
+                                    {% for value in year_choices %}
+                                    <option value="{{ value }}" {% if selected_year == value|stringformat:"s" %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-6">
+                            <div class="form-group">
+                                <select class="form-control search-fields native-search-select" name="select-fuel">
+                                    <option value="" {% if not selected_fuel %}selected{% endif %}>Any fuel</option>
+                                    {% for value in fuel_choices %}
+                                    <option value="{{ value }}" {% if selected_fuel == value %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-6">
+                            <div class="form-group">
+                                <select class="form-control search-fields native-search-select" name="transmission">
+                                    <option value="" {% if not selected_transmission %}selected{% endif %}>Any transmission</option>
+                                    {% for value in transmission_choices %}
+                                    <option value="{{ value }}" {% if selected_transmission == value %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-6">
+                            <div class="form-group">
+                                <div class="range-slider">
+                                    <div data-min="0" data-max="{{ price_slider_max }}" data-unit="USD" data-min-name="min_price" data-max-name="max_price" class="range-slider-ui ui-slider" aria-disabled="false"></div>
+                                    <div class="clearfix"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-6">
+                            <div class="form-group">
+                                <button class="btn btn-block button-theme btn-md" type="submit">
+                                    <i class="fa fa-search"></i> Find
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="featured-car content-area">
+    <div class="container">
+        <div class="main-title">
+            <h1>Here's your <span>Cars</span></h1>
+            {% if query %}
+            <p>Showing results for &ldquo;{{ query }}&rdquo;</p>
+            {% else %}
+            <p>{{ site.section_tagline }}</p>
+            {% endif %}
+        </div>
+        <div class="row car-listing-row">
+            {% for car in cars %}
+            <div class="col-lg-4 col-md-6 car-listing-col">
+                {% include 'includes/car_card_box.html' %}
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p class="text-center">No cars match your search.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination-box p-box-2 text-center">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}"><i class="fa fa-angle-left"></i></a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="fa fa-angle-left"></i></span>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item">
+                        <a class="page-link {% if page_obj.number == num %}active{% endif %}" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}"><i class="fa fa-angle-right"></i></a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><i class="fa fa-angle-right"></i></span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

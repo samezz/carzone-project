@@ -19,6 +19,39 @@
     color: #6c757d !important;
 }
 
+/* Home banner search (search-box-4 on carousel) */
+.search-box-4 .home-banner-search-input {
+    color: #212529 !important;
+    -webkit-text-fill-color: #212529;
+    text-align: left !important;
+}
+.search-box-4 .home-banner-search-input::placeholder {
+    color: #6c757d !important;
+    opacity: 1;
+}
+.search-box-4 {
+    z-index: 12;
+    overflow: visible;
+}
+.search-box-4 select.native-search-select,
+.search-box-3 select.native-search-select {
+    width: 100%;
+    height: 40px;
+    padding: 6px 12px;
+    color: #495057 !important;
+    background-color: #fff;
+    cursor: pointer;
+}
+.search-box-4 .home-banner-search-hint {
+    font-size: 12px;
+    line-height: 1.35;
+    color: #6c757d;
+    margin: 0 0 12px;
+}
+.search-box-3 .native-search-select {
+    height: 44px;
+}
+
 /* Equal-height car cards (home + inventory grid) */
 .car-listing-row {
     display: flex;
@@ -105,4 +138,221 @@
         flex: 0 0 33.333333%;
         max-width: 33.333333%;
     }
+}
+
+/*
+ * Account login/register: theme centers .contact-section in 100vh, but topbar + navbar
+ * are position:fixed — form overlaps header without extra top padding.
+ */
+/* Below fixed top bar + sticky nav — offset set in JS (--site-header-offset) */
+.site-flash-messages {
+    position: relative;
+    z-index: 9980;
+    margin: 0;
+    padding: 8px 15px 4px;
+    margin-top: var(--site-header-offset, 140px);
+}
+
+.site-flash-messages .alert {
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.contact-section.auth-account-page {
+    min-height: auto;
+    align-items: flex-start;
+    padding-top: 150px;
+    padding-bottom: 48px;
+}
+
+body:has(.site-flash-messages) .contact-section.auth-account-page {
+    padding-top: 12px;
+}
+
+@media (max-width: 991px) {
+    .contact-section.auth-account-page {
+        padding-top: 118px;
+    }
+
+    body:has(.site-flash-messages) .contact-section.auth-account-page {
+        padding-top: 12px;
+    }
+}
+
+/* Login / register: theme floats .form-box inputs and inflates the gap above Login */
+.contact-section .form-section .form-box,
+.contact-section .form-section .form-box input {
+    float: none;
+}
+
+/* Icon + placeholder on same vertical center (50px fields) */
+.contact-section .form-section .form-box input.input-text {
+    box-sizing: border-box;
+    height: 50px;
+    padding: 0 20px 0 50px;
+    line-height: 50px;
+}
+
+/* Padlock only (direct child) — theme .form-box i also targets the eye icon */
+.contact-section .form-section .form-box > i.fa-lock {
+    top: 25px;
+    left: 20px;
+    right: auto;
+    transform: translateY(-50%);
+    line-height: 1;
+    width: 19px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.contact-section .form-section .password-toggle-box input.input-text {
+    padding-right: 48px;
+}
+
+.contact-section .form-section .password-toggle-btn {
+    position: absolute;
+    top: 25px;
+    right: 14px;
+    left: auto;
+    z-index: 2;
+    transform: translateY(-50%);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: #717171;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    width: auto;
+    height: auto;
+    float: none;
+}
+
+.contact-section .form-section .password-toggle-btn i.fa {
+    position: static;
+    top: auto;
+    left: auto;
+    right: auto;
+    transform: none;
+    float: none;
+    width: auto;
+    pointer-events: none;
+}
+
+.contact-section .form-section .password-toggle-btn:focus {
+    outline: none;
+    color: #f0151f;
+}
+
+.contact-section .form-section .form-group.form-box {
+    margin-bottom: 15px;
+}
+
+.contact-section .form-section .login-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.contact-section .form-section .login-actions .forgot-password {
+    float: none;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.contact-section .form-section .extra-login {
+    margin-top: 15px;
+}
+
+.dashboard-page .main-title.dashboard-welcome {
+    text-align: left;
+    margin-bottom: 2rem;
+}
+
+.dashboard-page .dashboard-inquiry-lead {
+    font-size: 18px;
+    margin: 12px 0 20px;
+}
+
+.dashboard-page .dashboard-welcome-actions {
+    margin-bottom: 0;
+}
+
+.contact-2 .main-title.dashboard-welcome p {
+    margin-bottom: 28px;
+}
+
+.contact-2 .main-title .dashboard-logout-btn {
+    margin-left: 12px;
+}
+
+.dashboard-inquiries {
+    padding-top: 0;
+}
+
+.dashboard-empty-inquiries {
+    text-align: center;
+    padding: 2.5rem 1rem 3rem;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.dashboard-empty-inquiries p {
+    margin-bottom: 1.25rem;
+    font-size: 17px;
+}
+
+/* Car details inquiry modal (moved outside sidebar; needs solid panel + header layout) */
+.car-inquiry-modal .modal-content {
+    background: #fff;
+    border: none;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.car-inquiry-modal .modal-body {
+    background: #fff;
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.car-inquiry-modal .contact-dealer.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: none;
+}
+
+.car-inquiry-modal .contact-dealer.modal-header img {
+    width: auto !important;
+    max-height: 42px;
+}
+
+.car-inquiry-modal .contact-dealer.modal-header .close {
+    opacity: 1;
+    padding: 0;
+    margin: 0;
+    font-size: 1.75rem;
+    text-shadow: none;
+}
+
+.car-inquiry-modal .modal-dialog {
+    max-width: 560px;
+}
+
+/* Car details: flash at top of white content (below sub-banner), like course */
+.car-details-inquiry-flash {
+    margin: 0 auto;
+    padding: 28px 15px 0;
+}
+
+.car-details-inquiry-flash .alert {
+    margin-bottom: 0;
+    text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
 }

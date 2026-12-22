@@ -1,0 +1,96 @@
+/*
+ * NEW FILE — Carzone admin skin (loaded from templates/admin/base_site.html)
+ *
+ * Django 6 admin uses CSS variables (--primary, --header-bg, etc.) in admin/css/base.css.
+ * We override those variables here so the panel matches the public site red theme
+ * (see carzone/static/css/skins/red.css — accent #f0151f).
+ *
+ * To rebrand later: edit colors below, or swap logo in base_site.html.
+ */
+
+/* Light mode + default: replace Django's blue/teal admin palette */
+html[data-theme="light"],
+:root {
+    --primary: #f0151f;           /* module headings, highlights */
+    --secondary: #292929;
+    --accent: #f0151f;
+    --primary-fg: #fff;
+
+    --header-color: #fff;
+    --header-branding-color: #fff;
+    --header-bg: #292929;         /* top bar — dark like site footer/sections */
+    --header-link-color: #fff;
+
+    --breadcrumbs-fg: #e0e0e0;
+    --breadcrumbs-link-fg: #fff;
+    --breadcrumbs-bg: #1f1f1f;
+
+    --link-fg: #c81017;
+    --link-hover-color: #f0151f;
+    --link-selected-fg: #f0151f;
+
+    --button-bg: #292929;
+    --button-hover-bg: #1a1a1a;
+    --default-button-bg: #f0151f;       /* Save / primary actions */
+    --default-button-hover-bg: #dc141d; /* hover from red.css */
+}
+
+/* Dark mode toggle in admin: slightly brighter red on dark backgrounds */
+html[data-theme="dark"] {
+    --primary: #f44750;
+    --secondary: #1a1a1a;
+    --accent: #f44750;
+    --header-bg: #111;
+    --breadcrumbs-bg: #0d0d0d;
+    --default-button-bg: #f0151f;
+    --default-button-hover-bg: #f44750;
+}
+
+/* ADDED: logo + title layout in #branding (classes set in base_site.html) */
+#branding #site-name a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+#branding .carzone-admin-logo {
+    display: block;
+    height: 34px;
+    width: auto;
+}
+
+#branding .carzone-admin-title {
+    color: var(--header-link-color);
+    font-family: "Open Sans", var(--font-family-primary);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+}
+
+body.login #branding .carzone-admin-title {
+    font-size: 1.05rem;
+}
+
+#header {
+    background: var(--header-bg);
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+    background: var(--primary);
+}
+
+div.breadcrumbs {
+    background: var(--breadcrumbs-bg);
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+    font-family: var(--font-family-primary);
+}

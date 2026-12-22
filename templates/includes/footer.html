@@ -4,15 +4,23 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-8">
-                    <p class="copy">© {% now "Y" %} <a href="#">Carzone Corp.</a> All Rights Reserved.</p>
+                    <p class="copy">© {% now "Y" %} <a href="{% url 'home' %}">{{ site.company_name }}</a> All Rights Reserved.</p>
                 </div>
                 <div class="col-lg-4">
                     <div class="social-list-2">
                         <ul>
-                            <li><a href="https://www.facebook.ccm" target="_blank" class="facebook-bg"><i class="fa fa-facebook"></i></a></li>
-                            <li><a href="https://www.twitter.com" target="_blank" class="twitter-bg"><i class="fa fa-twitter"></i></a></li>
-                            <li><a href="https://www.google.com" target="_blank" class="google-bg"><i class="fa fa-google-plus"></i></a></li>
-                            <li><a href="https://www.linkedin.com" target="_blank" class="linkedin-bg"><i class="fa fa-linkedin"></i></a></li>
+                            {% if site.facebook_url %}
+                            <li><a href="{{ site.facebook_url }}" target="_blank" rel="noopener noreferrer" class="facebook-bg"><i class="fa fa-facebook"></i></a></li>
+                            {% endif %}
+                            {% if site.twitter_url %}
+                            <li><a href="{{ site.twitter_url }}" target="_blank" rel="noopener noreferrer" class="twitter-bg"><i class="fa fa-twitter"></i></a></li>
+                            {% endif %}
+                            {% if site.google_url %}
+                            <li><a href="{{ site.google_url }}" target="_blank" rel="noopener noreferrer" class="google-bg"><i class="fa fa-google-plus"></i></a></li>
+                            {% endif %}
+                            {% if site.linkedin_url %}
+                            <li><a href="{{ site.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="linkedin-bg"><i class="fa fa-linkedin"></i></a></li>
+                            {% endif %}
                         </ul>
                     </div>
                 </div>

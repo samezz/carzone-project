@@ -1,0 +1,55 @@
+<div class="search-box-4 sb-8">
+    <form action="{% url 'search' %}" method="get" class="home-banner-search-form">
+        <p class="home-banner-search-hint">All options are loaded from your inventory when the page opens.</p>
+        <div class="form-group">
+            <label class="sr-only" for="home-search-q">Keywords</label>
+            <input type="search" name="q" id="home-search-q" class="form-control home-banner-search-input" placeholder="Keyword (e.g. Ford, SUV)" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label class="sr-only" for="home-search-model">Model</label>
+            <select class="form-control search-fields native-search-select" name="select-model" id="home-search-model">
+                <option value="" selected>Any model</option>
+                {% for value in model_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="sr-only" for="home-search-body">Body style</label>
+            <select class="form-control search-fields native-search-select" name="select-body-style" id="home-search-body">
+                <option value="" selected>Any body style</option>
+                {% for value in body_style_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="sr-only" for="home-search-city">City</label>
+            <select class="form-control search-fields native-search-select" name="select-city" id="home-search-city">
+                <option value="" selected>Any city</option>
+                {% for value in city_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="sr-only" for="home-search-year">Year</label>
+            <select class="form-control search-fields native-search-select" name="select-year" id="home-search-year">
+                <option value="" selected>Any year</option>
+                {% for value in year_choices %}
+                <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="range-slider clearfix">
+            <label>Price</label>
+            <div data-min="0" data-max="{{ price_slider_max }}" data-min-name="min_price" data-max-name="max_price" data-unit="USD" class="range-slider-ui ui-slider" aria-disabled="false"></div>
+            <div class="clearfix"></div>
+        </div>
+        <div class="form-group mb-0">
+            <button type="submit" class="btn btn-block button-theme btn-md">
+                <i class="fa fa-search"></i> Search
+            </button>
+        </div>
+    </form>
+</div>

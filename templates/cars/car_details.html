@@ -1,6 +1,11 @@
 {% extends 'base.html' %}
 {% load static humanize %}
 
+{% block title %}Car Zone | {{ car.title }}{% endblock %}
+
+<!-- Course layout: inquiry flash below hero banner, not under global header -->
+{% block site_messages %}{% endblock %}
+
 {% block content %}
 
 <style>
@@ -89,6 +94,18 @@
 </div>
 
 <div class="car-details-page content-area-6">
+    {% if messages %}
+    <div class="container car-details-inquiry-flash">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible auto-dismiss-alert" role="alert">
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
     <div class="container">
         <div class="row align-items-start">
             <div class="col-lg-8 col-md-12">
@@ -197,7 +214,18 @@
             <div class="col-lg-4 col-md-12 car-details-sidebar">
                 <div class="sidebar-right">
                     <div class="widget advanced-search">
-                        <button class="btn btn-outline-danger bomd btn-block btn-lg" data-toggle="modal" data-target="#inquiryModal">Send message</button>
+                        {% if inquiry_already_sent %}
+                        <button type="button" class="btn btn-outline-secondary bomd btn-block btn-lg" disabled>
+                            Inquiry already sent
+                        </button>
+                        <p class="text-muted small text-center mt-2 mb-0">
+                            You have already contacted us about this vehicle.
+                        </p>
+                        {% else %}
+                        <button type="button" class="btn btn-outline-danger bomd btn-block btn-lg" data-toggle="modal" data-target="#inquiryModal">
+                            Send message
+                        </button>
+                        {% endif %}
                         <br>
                         <h3 class="sidebar-title">Vehicle details</h3>
                         <ul>
@@ -219,98 +247,33 @@
                         </ul>
                     </div>
 
-                    <div class="modal fade" id="inquiryModal" role="dialog">
-                      <div class="modal-dialog">
-                        <div class="modal-content">
-                          <div class="contact-dealer modal-header">
-                            <img src="{% static 'img/logos/logo-black-white.png' %}" alt="Carzone">
-                            <button type="button" class="close" data-dismiss="modal">
-                              <span>&times;</span>
-                            </button>
-                          </div>
-                          <div class="modal-body">
-                            <form action="#">
-                                <div class="form-group">
-                                  <label for="name" class="col-form-label">Hello, My Name is</label>
-                                  <div class="row">
-                                    <div class="col">
-                                      <input type="text" name="first_name" class="form-control" placeholder="First Name" required>
-                                    </div>
-                                    <div class="col">
-                                      <input type="text" name="last_name" class="form-control" placeholder="Last Name" required>
-                                    </div>
-                                  </div>
-                                </div>
-                                  <div class="form-group">
-                                      <select class="form-control" id="sel1" name="customer_need">
-                                        <option value="I'm interested in this">I'm interested in this</option>
-                                        <option value="I'd like to know your best price for this">I'd like to know your best price for this</option>
-                                        <option value="I'd like to test drive this">I'd like to test drive this</option>
-                                        <option value="I'd like a history report for this">I'd like a history report for this</option>
-                                      </select>
-                                    </div>
-
-                                <div class="form-group">
-                                  <input type="text" name="car_title" class="form-control" value="{{ car.title }}" readonly>
-                                </div>
-
-                                <div class="form-group">
-                                  <label for="name" class="col-form-label">I live in</label>
-                                  <div class="row">
-                                    <div class="col">
-                                      <input type="text" name="city" class="form-control" placeholder="City" required>
-                                    </div>
-                                    <div class="col">
-                                      <input type="text" name="state" class="form-control" placeholder="State" required>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <div class="form-group">
-                                  <div class="row">
-                                    <div class="col">
-                                        <label for="name" class="col-form-label">You can reach me by email at</label>
-                                      <input type="email" name="email" class="form-control" placeholder="Email Address" required>
-                                    </div>
-                                    <div class="col">
-                                        <label for="phone" class="col-form-label">or by phone at</label>
-                                      <input type="text" name="phone" placeholder="Phone Number (optional)" class="form-control">
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <div class="form-group">
-                                  <label for="message" class="col-form-label">Add comments</label>
-                                  <textarea name="message" class="form-control" placeholder="Enter your message here (optional)"></textarea>
-                                </div>
-                                <hr>
-                                <input type="submit" value="Send" class="btn btn-block btn-danger">
-                            </form>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
                     <div class="widget question">
                         <h5 class="sidebar-title">Get a Question?</h5>
                         <ul class="contact-info">
                             <li>
-                                <i class="flaticon-pin"></i>20/F Green Road, Dhanmondi
+                                <i class="flaticon-pin"></i><a href="{% url 'contact' %}">{{ site.company_name }}</a>
                             </li>
                             <li>
-                                <i class="flaticon-mail"></i><a href="mailto:info@themevessel.com">info@themevessel.com</a>
+                                <i class="flaticon-mail"></i><a href="mailto:{{ site.email }}">{{ site.email }}</a>
                             </li>
                             <li>
-                                <i class="flaticon-phone"></i><a href="tel:+0477-85x6-552">+0477 85x6 552</a>
+                                <i class="flaticon-phone"></i><a href="tel:{{ site.phone }}">{{ site.phone }}</a>
                             </li>
                         </ul>
                         <div class="social-list clearfix">
                             <ul>
-                                <li><a href="https://www.facebook.com/" class="facebook-bg"><i class="fa fa-facebook"></i></a></li>
-                                <li><a href="https://www.twitter.com/" class="twitter-bg"><i class="fa fa-twitter"></i></a></li>
-                                <li><a href="https://www.google.com/" class="google-bg"><i class="fa fa-google-plus"></i></a></li>
-                                <li><a href="https://www.rss.com/" class="rss-bg"><i class="fa fa-rss"></i></a></li>
-                                <li><a href="https://www.linkedin.com/" class="linkedin-bg"><i class="fa fa-linkedin"></i></a></li>
+                                {% if site.facebook_url %}
+                                <li><a href="{{ site.facebook_url }}" target="_blank" rel="noopener noreferrer" class="facebook-bg"><i class="fa fa-facebook"></i></a></li>
+                                {% endif %}
+                                {% if site.twitter_url %}
+                                <li><a href="{{ site.twitter_url }}" target="_blank" rel="noopener noreferrer" class="twitter-bg"><i class="fa fa-twitter"></i></a></li>
+                                {% endif %}
+                                {% if site.google_url %}
+                                <li><a href="{{ site.google_url }}" target="_blank" rel="noopener noreferrer" class="google-bg"><i class="fa fa-google-plus"></i></a></li>
+                                {% endif %}
+                                {% if site.linkedin_url %}
+                                <li><a href="{{ site.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="linkedin-bg"><i class="fa fa-linkedin"></i></a></li>
+                                {% endif %}
                             </ul>
                         </div>
                     </div>
@@ -318,6 +281,86 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal must sit outside the sticky sidebar or Bootstrap positions/sizes it wrong -->
+    <div class="modal fade car-inquiry-modal" id="inquiryModal" tabindex="-1" role="dialog" aria-labelledby="inquiryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="contact-dealer modal-header">
+                    <img src="{% static 'img/logos/logo-black-white.png' %}" alt="Carzone">
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form method="post" action="{% url 'car_details' car.id %}">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label class="col-form-label" for="inquiry-first-name">Hello, My Name is</label>
+                            <div class="row">
+                                <div class="col">
+                                    <input type="text" name="first_name" id="inquiry-first-name" class="form-control" placeholder="First Name" value="{{ inquiry_form.first_name.value|default_if_none:'' }}" required>
+                                </div>
+                                <div class="col">
+                                    <input type="text" name="last_name" id="inquiry-last-name" class="form-control" placeholder="Last Name" value="{{ inquiry_form.last_name.value|default_if_none:'' }}" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="sr-only" for="inquiry-need">Reason for inquiry</label>
+                            <select class="form-control" id="inquiry-need" name="customer_need">
+                                <option value="I'm interested in this"{% if inquiry_form.customer_need.value == "I'm interested in this" %} selected{% endif %}>I'm interested in this</option>
+                                <option value="I'd like to know your best price for this"{% if inquiry_form.customer_need.value == "I'd like to know your best price for this" %} selected{% endif %}>I'd like to know your best price for this</option>
+                                <option value="I'd like to test drive this"{% if inquiry_form.customer_need.value == "I'd like to test drive this" %} selected{% endif %}>I'd like to test drive this</option>
+                                <option value="I'd like a history report for this"{% if inquiry_form.customer_need.value == "I'd like a history report for this" %} selected{% endif %}>I'd like a history report for this</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label">Vehicle</label>
+                            <input type="text" class="form-control" value="{{ car.title }}" readonly tabindex="-1">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label">I live in</label>
+                            <div class="row">
+                                <div class="col">
+                                    <input type="text" name="city" class="form-control" placeholder="City" value="{{ inquiry_form.city.value|default_if_none:'' }}" required>
+                                </div>
+                                <div class="col">
+                                    <input type="text" name="state" class="form-control" placeholder="State" value="{{ inquiry_form.state.value|default_if_none:'' }}" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col">
+                                    <label class="col-form-label" for="inquiry-email">You can reach me by email at</label>
+                                    <input type="email" name="email" id="inquiry-email" class="form-control" placeholder="Email Address" value="{{ inquiry_form.email.value|default_if_none:'' }}" required>
+                                </div>
+                                <div class="col">
+                                    <label class="col-form-label" for="inquiry-phone">or by phone at</label>
+                                    <input type="text" name="phone" id="inquiry-phone" placeholder="Phone Number (optional)" class="form-control" value="{{ inquiry_form.phone.value|default_if_none:'' }}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="col-form-label" for="inquiry-message">Add comments</label>
+                            <textarea name="message" id="inquiry-message" class="form-control" placeholder="Enter your message here (optional)">{{ inquiry_form.message.value|default_if_none:'' }}</textarea>
+                        </div>
+                        <hr>
+                        <input type="submit" value="Send" class="btn btn-block btn-danger">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+{% if open_inquiry_modal %}
+<script>
+$(function () {
+    $('#inquiryModal').modal('show');
+});
+</script>
+{% endif %}
 
 {% endblock %}

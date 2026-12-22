@@ -4,7 +4,7 @@
 <html>
 
 <head>
-    <title></title>
+    <title>{% block title %}Car Zone{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="utf-8">
 
@@ -48,6 +48,10 @@
 
 {% include 'includes/navbar.html' %}
 
+{% block site_messages %}
+{% include 'includes/messages.html' %}
+{% endblock %}
+
 {% block content %}
 {% endblock %}
 
@@ -55,8 +59,8 @@
 <!-- Full Page Search -->
 <div id="full-page-search">
     <button type="button" class="close">×</button>
-    <form action="{% url 'cars' %}" method="get" class="search-header">
-        <input type="search" name="q" value="" placeholder="type keyword(s) here. Eg: audi, benz etc" />
+    <form action="{% url 'search' %}" method="get" class="search-header">
+        <input type="search" name="q" value="" placeholder="type keywords here" />
         <button type="submit" class="btn btn-sm button-theme">Search</button>
     </form>
 </div>

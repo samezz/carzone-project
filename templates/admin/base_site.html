@@ -1,0 +1,51 @@
+<!--
+  NEW FILE (Carzone admin branding)
+  -------------------------
+  Django loads this instead of django/contrib/admin/templates/admin/base_site.html
+  because TEMPLATES DIRS includes project templates/ (see settings.py).
+
+  What we changed vs default Django admin:
+  - Browser tab title uses "Carzone Admin" (also set in urls.py as site_title)
+  - Header shows our logo + site_header text instead of "Django administration"
+  - Extra CSS (admin-carzone.css) + favicon to match public site pages
+-->
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+<!-- Tab title: "Page name | Carzone Admin" — site_title from admin.site.site_title in urls.py -->
+{% block title %}
+{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_("Carzone Admin") }}
+{% endblock %}
+
+<!-- ADDED: load Carzone admin theme on top of Django's default admin CSS -->
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin-carzone.css' %}">
+{% endblock %}
+
+<!-- ADDED: same favicon as templates/base.html -->
+{% block extrahead %}
+{{ block.super }}
+<link rel="shortcut icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
+{% endblock %}
+
+<!-- CHANGED: default is plain text "Django administration"; we use logo + Carzone title -->
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <!-- Light-on-dark logo (navbar uses black-logo.png on the public header) -->
+        <img
+            src="{% static 'img/logos/logo-black-white.png' %}"
+            alt="Carzone"
+            class="carzone-admin-logo"
+        >
+        <!-- Text from admin.site.site_header in carzone/urls.py -->
+        <span class="carzone-admin-title">{{ site_header|default:_("Carzone Management") }}</span>
+    </a>
+</div>
+{% if user.is_anonymous %}
+{% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

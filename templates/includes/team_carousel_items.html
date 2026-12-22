@@ -2,9 +2,7 @@
 <div class="slick-slide-item">
     <div class="team-1">
         <div class="photo">
-            <a href="#">
-                <img src="{{ team.photo.url }}" alt="{{ team.first_name }} {{ team.last_name }}" class="img-fluid">
-            </a>
+            <img src="{{ team.photo.url }}" alt="{{ team.first_name }} {{ team.last_name }}" class="img-fluid">
             <div class="social-list clearfix">
                 <a href="{{ team.facebook_link }}" target="_blank" class="facebook-bg"><i class="fa fa-facebook"></i></a>
                 <a href="{{ team.twitter_link }}" target="_blank" class="twitter-bg"><i class="fa fa-twitter"></i></a>
@@ -12,7 +10,7 @@
             </div>
         </div>
         <div class="details">
-            <h4><a href="#">{{ team.first_name }} {{ team.last_name }}</a></h4>
+            <h4>{{ team.first_name }} {{ team.last_name }}</h4>
             <h5>{{ team.designation }}</h5>
         </div>
     </div>

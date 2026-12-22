@@ -1,5 +1,7 @@
 from django.urls import reverse
 
+from .models import SiteSettings
+
 NAV_ITEMS = (
     {'label': 'Home', 'url_name': 'home'},
     {'label': 'Cars', 'url_name': 'cars'},
@@ -20,3 +22,7 @@ def navbar(request):
             'is_dropdown': item.get('is_dropdown', False),
         })
     return {'nav_items': nav_items}
+
+
+def site_settings(request):
+    return {'site': SiteSettings.load()}
